@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.3.2 · 2026-12-16
+
+### Fixed
+
+- Weapon prices read at the wrong weapon. The game's weapon table starts with 18 empty entries (the Half-Life 2
+  weapons of `hl2/scripts/weapon_manifest.txt`); Mani skipped them to find the CS:S weapons but read the prices at
+  its own index, 18 places too early. Fixed in both places:
+  - the refund of a restricted weapon taken away at spawn (`mani_weapon_restrict_refund_on_spawn 1`, the default)
+    paid a wrong amount, from nothing up to the $16000 cap;
+  - the money check before a purchase let restricted weapons through.
+- `ma_listweapons` lists the 29 weapons with their prices, instead of the 18 empty entries and the first 11 weapons.
+
+### Changed
+
+- Version `Mani Admin Plugin 2026 V1.3.2` (`mani_admin_plugin_version` = `1.3.2 VSP`).
+
 ## 1.3.1 · 2026-12-16
 
 Rebuild for the Counter-Strike: Source update of 2026-12-15 (`11345315`). No change to the code or the configuration.
@@ -22,9 +38,9 @@ Rebuild for the Counter-Strike: Source update of 2026-12-15 (`11345315`). No cha
 ### Known issue
 
 - Not new, 1.3.0 does the same: the refund of a restricted weapon taken away at spawn, and the money check before a
-  restricted purchase, read the price at the wrong place in the game's weapon table (README, *Limitations*).
+  restricted purchase, read the price at the wrong place in the game's weapon table. Fixed in 1.3.2.
 
-## 1.3.0 — 2026-10-29
+## 1.3.0 · 2026-10-29
 
 First release of the remaster, built from Mani Admin Plugin 1.2.23 (2014 sources) for Counter-Strike: Source
 `11003710` (2025 engine), Linux.
@@ -64,6 +80,6 @@ First release of the remaster, built from Mani Admin Plugin 1.2.23 (2014 sources
 - Windows binaries and project files, Metamod variant (the server plugin does the same and loads next to Metamod).
 - Reserved slots "fill slot" detours (their engine functions no longer exist): built out with `MANI_NO_DETOURS`.
 
-## 1.2.22.15 — 2013
+## 1.2.22.15 · 2013
 
 Last release of Mani Admin Plugin for CS:S, by Mani.

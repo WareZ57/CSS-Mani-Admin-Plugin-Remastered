@@ -100,8 +100,9 @@ Mani compiled against its own modified copy of the 2007–2013 SDK. The plugin i
   the Half-Life 2 weapons of `hl2/scripts/weapon_manifest.txt` (a slot is made for each name before its script is
   read, and CS:S has none of them); the CS:S weapons follow from handle 18. `FindWeaponIndex` skips the empty
   entries and stores each weapon at handle - 18, but `RemoveWeapons` (refund) and `CanBuy` (money check) pass that
-  index to `GetFileWeaponInfoFromHandle` as if it were the handle: known defect, not fixed in 1.3.1 (README,
-  Limitations).
+  index to `GetFileWeaponInfoFromHandle` as if it were the handle (the price of another weapon, or of an empty
+  entry). Fixed in 1.3.2: `FindWeaponIndex` keeps the first handle, and `ManiWeaponMgr::GetWeaponInfo` reads every
+  price at Mani's index plus that offset; `ma_listweapons` starts there too.
 - **Game binaries**: looked up in `bin/linux64/` and `cstrike/bin/linux64/`.
 - **MySQL**: the bundled client library is 32-bit; the 64-bit build uses `src/compat/nomysql/` (every connection fails
   cleanly, Mani keeps its text files).

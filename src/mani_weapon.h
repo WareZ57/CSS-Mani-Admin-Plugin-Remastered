@@ -69,6 +69,8 @@ private:
 	int		count[4];
 };
 
+class CCSWeaponInfo;
+
 class ManiWeaponMgr
 {
 public:
@@ -94,6 +96,10 @@ public:
 	void	ClientDisconnect(player_t *player_ptr);
 	void	LevelShutdown(void);
 	const char *GetWeaponName(int weapon_index);
+	// The game's weapon info table starts with other entries (the HL2 weapons of hl2/scripts/weapon_manifest.txt):
+	// Mani's weapon index + handle_offset is the game's handle
+	CCSWeaponInfo	*GetWeaponInfo(int weapon_index);
+	int		GetHandleOffset() {return handle_offset;}
 
 
 	PLUGIN_RESULT	ProcessMaShowRestrict(player_t *player_ptr, const char *command_name, const int help_id, const int command_type);
@@ -121,6 +127,7 @@ private:
 
 	std::map <BasicStr, MWeapon *> alias_list;
 	MWeapon *weapons[MAX_WEAPONS_USED];
+	int		handle_offset;
 	bool	hooked[MANI_MAX_PLAYERS];
 	bool	ignore_hook[MANI_MAX_PLAYERS];
 	float	next_message[MANI_MAX_PLAYERS];

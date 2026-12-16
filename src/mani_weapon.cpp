@@ -183,6 +183,7 @@ ManiWeaponMgr::ManiWeaponMgr()
 		weapons[i] = NULL;
 	}
 
+	handle_offset = 0;
 	this->alias_list.clear();
 	for (int i = 0; i < MANI_MAX_PLAYERS; i++)
 	{
@@ -438,7 +439,7 @@ void	ManiWeaponMgr::RemoveWeapons(player_t *player_ptr, bool refund, bool show_r
 
 			if (refund && !knife_mode)
 			{
-				CCSWeaponInfo *weapon_info = (CCSWeaponInfo *) CCSGetFileWeaponInfoFromHandle(i);
+				CCSWeaponInfo *weapon_info = this->GetWeaponInfo(i);
 				if (weapon_info)
 				{
 					int cash = Prop_GetVal(player_ptr->entity, MANI_PROP_ACCOUNT,0);
@@ -574,7 +575,7 @@ PLUGIN_RESULT	ManiWeaponMgr::CanBuy(player_t *player_ptr, const char *alias_name
     }
     
 	// Check if player has enough cash anyway
-	CCSWeaponInfo *weapon_info = (CCSWeaponInfo *) CCSGetFileWeaponInfoFromHandle(weapon->GetWeaponIndex());
+	CCSWeaponInfo *weapon_info = this->GetWeaponInfo(weapon->GetWeaponIndex());
 	if (weapon_info)
 	{
 		int cash = Prop_GetVal(player_ptr->entity, MANI_PROP_ACCOUNT,0);
@@ -1176,6 +1177,7 @@ int ManiWeaponMgr::FindWeaponIndex(const char *search_name)
 	}
 
 	if ( start == MAX_WEAPONS_USED ) return -1;
+	handle_offset = start;
 
 	for (int i = start; i < start+45; i++)
 	{
@@ -1353,9 +1355,19 @@ SCON_COMMAND(ma_unrestrictall, 2153, MaUnRestrictAll, false);
 SCON_COMMAND(ma_restrictall, 2225, MaRestrictAll, false);
 SCON_COMMAND(ma_restrictratio, 2229, MaRestrictRatio, false);
 
+//---------------------------------------------------------------------------------
+// Purpose: Weapon info of the game for one of Mani's weapon indexes (NULL if the signature failed)
+//---------------------------------------------------------------------------------
+CCSWeaponInfo *ManiWeaponMgr::GetWeaponInfo(int weapon_index)
+{
+	return (CCSWeaponInfo *) CCSGetFileWeaponInfoFromHandle(weapon_index + handle_offset);
+}
+
 CON_COMMAND(ma_listweapons, "Debug Tool")
 {
-	for (int i = 0; i < MAX_WEAPONS_USED; i++)
+	// Mani's weapons, at their handles in the game's table (after the entries of other games)
+	int offset = gpManiWeaponMgr->GetHandleOffset();
+	for (int i = offset; i < offset + MAX_WEAPONS_USED; i++)
 	{
 		CCSWeaponInfo *weapon_info = (CCSWeaponInfo *) CCSGetFileWeaponInfoFromHandle(i);
 		if (weapon_info == NULL)
