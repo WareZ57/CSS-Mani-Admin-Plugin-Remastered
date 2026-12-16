@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.3.1 · 2026-12-16
+
+Rebuild for the Counter-Strike: Source update of 2026-12-15 (`11345315`). No change to the code or the configuration.
+
+### Fixed
+
+- 32-bit: the top-left messages (adverts, `ma_say` / `ma_chat`, the answers to `thetime`, `ff` and `nextmap`), the
+  escape menus, the text entry boxes, the statistics windows and the reserved slot redirect reached the players empty
+  on CS:S `11345315`. The 32-bit engine changed the memory layout of `KeyValues`, the objects that plugins hand to it
+  for these dialogs (`IServerPluginHelpers::CreateMessage`), and it copies them with its own code, which found no
+  content in the objects built with the old layout. The plugin is rebuilt with the current hl2sdk, which has the new
+  layout: the 1.3.1 32-bit package needs CS:S `11345315` or newer. AMX-style menus (the default) were not affected.
+
+### Changed
+
+- Version `Mani Admin Plugin 2026 V1.3.1` (`mani_admin_plugin_version` = `1.3.1 VSP`).
+- 64-bit: rebuilt with the same SDK, no functional change (the 64-bit `KeyValues` layout did not change).
+- Built with hl2sdk `css` `286b555` and Metamod:Source `1.12-dev` `a78d029`.
+
+### Known issue
+
+- Not new, 1.3.0 does the same: the refund of a restricted weapon taken away at spawn, and the money check before a
+  restricted purchase, read the price at the wrong place in the game's weapon table (README, *Limitations*).
+
 ## 1.3.0 — 2026-10-29
 
 First release of the remaster, built from Mani Admin Plugin 1.2.23 (2014 sources) for Counter-Strike: Source

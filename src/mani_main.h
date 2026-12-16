@@ -49,7 +49,7 @@ const int	gametypes_min_version = 3;
 #endif
 
 //majorrelease.minorrealse.patchlevel
-#define COMMON_CORE "1.3.0"
+#define COMMON_CORE "1.3.1"
 #define COMMON_VERSION "Mani Admin Plugin 2026 V" COMMON_CORE
 
 #ifdef GAME_CSGO

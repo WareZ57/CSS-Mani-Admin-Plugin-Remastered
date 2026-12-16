@@ -1,7 +1,8 @@
 # Technical notes
 
 What broke on today's Counter-Strike: Source, why, and how it was fixed. Game version: `11003710` (2025 engine
-branch), Linux. `git diff` against the first commit (the original release) shows every change.
+branch), Linux, then `11345315` (update of 2026-12-15, section 8). `git diff` against the first commit (the original
+release) shows every change.
 
 ## 1. Loading
 
@@ -95,7 +96,12 @@ Mani compiled against its own modified copy of the 2007–2013 SDK. The plugin i
 - **`CCSWeaponInfo`**: Mani copies the start of the game's structure with padding arrays. The name of a weapon is at
   byte 6 in 32-bit and 10 in 64-bit (8-byte vtable pointer), and `FileWeaponInfo_t` is 48 bytes larger in 64-bit
   (pointer members): the price moves from byte 2308 to 2356. Sizes measured with the SDK's headers, values checked
-  with `ma_listweapons` (`weapon_xm1014` 3000, `weapon_usp` 500…).
+  with `ma_listweapons` (`weapon_xm1014` 3000, `weapon_usp` 500…). The game's table starts with 18 empty entries,
+  the Half-Life 2 weapons of `hl2/scripts/weapon_manifest.txt` (a slot is made for each name before its script is
+  read, and CS:S has none of them); the CS:S weapons follow from handle 18. `FindWeaponIndex` skips the empty
+  entries and stores each weapon at handle - 18, but `RemoveWeapons` (refund) and `CanBuy` (money check) pass that
+  index to `GetFileWeaponInfoFromHandle` as if it were the handle: known defect, not fixed in 1.3.1 (README,
+  Limitations).
 - **Game binaries**: looked up in `bin/linux64/` and `cstrike/bin/linux64/`.
 - **MySQL**: the bundled client library is 32-bit; the 64-bit build uses `src/compat/nomysql/` (every connection fails
   cleanly, Mani keeps its text files).
@@ -112,3 +118,26 @@ Mani compiled against its own modified copy of the 2007–2013 SDK. The plugin i
 The 2025 engine returns SteamIDs as `[U:1:N]` (`GetPlayerNetworkIDString`). Mani compares them as text with the ones
 of `clients.txt` and only accepts the `STEAM_` format in `ma_client addsteam`, so admins must also be listed with their
 `[U:1:N]` form, added by hand (`N = Y × 2 + X` for `STEAM_0:X:Y`). See the README.
+
+## 8. CS:S `11345315`: `KeyValues` layout (1.3.1)
+
+The update of 2026-12-15 changed `KeyValues` in the engine: `m_bIsUsingLocalStringTable` and
+`m_bOwnsLocalStringTable` became bit fields. In 32 bits this moves the three link pointers `m_pPeer`, `m_pSub` and
+`m_pChain` from +0x18/+0x1c/+0x20 to +0x14/+0x18/+0x1c; in 64 bits the alignment of the pointers absorbs the change
+(+0x28/+0x30/+0x38 before and after). AlliedModders' hl2sdk followed (`css` branch, commit `286b555`: `KeyValues.h`
+and the prebuilt `tier1` libraries).
+
+Mani builds its dialogs with the `KeyValues` of the hl2sdk's `tier1`, linked into the plugin, and hands them to the
+engine with `IServerPluginHelpers::CreateMessage`: `DIALOG_MSG` (top-left messages: adverts, `ma_say`, the answers to
+`thetime` / `ff` / `nextmap`), `DIALOG_MENU` (escape menus), `DIALOG_ENTRY` (text entry), `DIALOG_TEXT` (statistics
+windows) and `DIALOG_ASKCONNECT` (reserved slot redirect). The engine copies the object with its own
+`KeyValues::MakeCopy` before sending it (`SVC_Menu` constructor), and that copy reads `m_pSub` at +0x18: on an object
+built by 1.3.0, this is the `m_pPeer` of the root key, always null, so the copy has no subkey at all and the player
+gets an empty dialog. Nothing crashes (no wrong pointer is followed). AMX-style menus use the `ShowMenu` user message
+and were not affected.
+
+1.3.1 changes no code: both plugins are rebuilt with hl2sdk `286b555`. On `11345315`, the engine's copy of the
+32-bit plugin's dialogs has all its keys again. This was checked on a test server for the top-left messages, by
+hooking `CreateMessage` and making the engine's copy, with 1.3.0 in the same session for comparison (no key at all);
+the other dialog types are built from the same objects and copied by the same code. The 32-bit plugin of 1.3.1 has the
+new layout, so it needs CS:S `11345315` or newer; in 64 bits the layout is the same on both builds.

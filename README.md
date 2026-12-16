@@ -10,8 +10,9 @@ no longer works on the current game: Valve kept changing the engine, and in 2025
 old 32-bit binary cannot load at all.
 
 This repository rebuilds Mani Admin Plugin from its last sources (1.2.23) for the current CS:S (the 2025 engine
-branch, `ServerVersion 11003710`), as **version 1.3.0**, for both server architectures. Everything that broke on the
-modern engine is fixed and documented, and each release is a `cstrike/` folder you copy onto your server.
+branch, `ServerVersion 11345315` since the update of 2026-12-15), as **version 1.3.1**, for both server architectures.
+Everything that broke on the modern engine is fixed and documented, and each release is a `cstrike/` folder you copy
+onto your server.
 
 - No Docker, no Metamod, no SourceMod needed: it is a plain server plugin (VSP), loaded by the game itself.
 - Works next to Metamod:Source and SourceMod if you already run them.
@@ -33,9 +34,10 @@ modern engine is fixed and documented, and each release is a `cstrike/` folder y
 
 ## Status
 
-Tested on CS:S `11003710` (Linux dedicated server, 32-bit `srcds_run` and 64-bit `srcds_run_64`), with bots and with
-a human player. After each command, the real state of the player was read back from the game (health, money,
-weapons, armor, position, colour, gravity, move type, team…) by a test plugin ([`tools/mani_verify.sp`](tools/mani_verify.sp)).
+Version 1.3.0 was tested on CS:S `11003710` (Linux dedicated server, 32-bit `srcds_run` and 64-bit `srcds_run_64`),
+with bots and with a human player. After each command, the real state of the player was read back from the game
+(health, money, weapons, armor, position, colour, gravity, move type, team…) by a test plugin
+([`tools/mani_verify.sp`](tools/mani_verify.sp)).
 
 | Test | 32-bit | 64-bit |
 |---|---|---|
@@ -48,6 +50,15 @@ weapons, armor, position, colour, gravity, move type, team…) by a test plugin 
 | Admins from `clients.txt` (including `[U:1:…]` SteamIDs), `admin` menu used in game | OK | OK |
 | Endurance: 10 bots, Mani commands in a loop, map changes | no crash (3 min) | no crash (8 min) |
 
+Version 1.3.1 was tested again on CS:S `11345315` (update of 2026-12-15), 32-bit `srcds_run` and 64-bit
+`srcds_run_64` with Valve's launcher, with bots: loading, `ma_autovfunc` (no wrong index), health, cash, `ma_give`,
+ammo, slap, slay, burn, freeze, gravity, colour, render mode, teleport, beacon, time bomb, team swap, spectator,
+weapon restrictions (weapons removed at spawn), the weapon names and prices of `ma_listweapons`, votes,
+`ma_setnextmap`, `ma_map` and map changes, the top-left messages (`thetime`, `ff`, `nextmap`), and a 5-minute endurance
+loop: no crash, every effect read back. The tests found one older defect, not caused by the update: see the weapon
+restriction refunds in [Limitations](#limitations). The admin menu, the escape menus and the admins of `clients.txt`
+need a human player and were not tested again on `11345315`.
+
 Not tested: the MySQL database mode (32-bit only, see [Limitations](#limitations)), votes with several human
 players, and the statistics/ranks over a long period.
 
@@ -58,20 +69,21 @@ players, and the statistics/ranks over a long period.
 
   | You start the server with | Server binary | Package |
   |---|---|---|
-  | `./srcds_run` (the default) | `srcds_linux`, 32-bit | `mani_admin_plugin_1.3.0_css_linux_32bit.zip` |
-  | `./srcds_run_64` | `srcds_linux64`, 64-bit | `mani_admin_plugin_1.3.0_css_linux_64bit.zip` |
+  | `./srcds_run` (the default) | `srcds_linux`, 32-bit | `mani_admin_plugin_1.3.1_css_linux_32bit.zip` |
+  | `./srcds_run_64` | `srcds_linux64`, 64-bit | `mani_admin_plugin_1.3.1_css_linux_64bit.zip` |
 
   If you do not know, it is the 32-bit one: Valve's CS:S server starts in 32 bits.
+  The 1.3.1 32-bit package needs CS:S `11345315` or newer: the update of 2026-12-15 changed how the 32-bit engine
+  reads the messages and menus that plugins send, and with 1.3.0 Mani's top-left messages and escape menus reach the
+  players empty. A server that is not up to date can keep [1.3.0](../../releases/tag/v1.3.0).
 - glibc 2.29 or newer, which CS:S itself already requires: any distribution able to run the game will do.
 
 Windows servers are not supported (see [Limitations](#limitations)).
 
 > [!NOTE]
-> **About the 64-bit server.** Valve ships CS:S with its 64-bit libraries (`bin/linux64/`, `cstrike/bin/linux64/`)
-> but without the 64-bit launcher ([ValveSoftware/Source-1-Games#7057](https://github.com/ValveSoftware/Source-1-Games/issues/7057)).
-> Server owners take `srcds_linux64`, `srcds_run_64` and `bin/linux64/libsteam_api.so` from the Team Fortress 2
-> dedicated server (`steamcmd +login anonymous +app_update 232250`), and the 64-bit engine also looks for its
-> libraries without the `_srv` suffix (`ln -s engine_srv.so bin/linux64/engine.so`, and so on for each library).
+> **About the 64-bit server.** Since the update of 2026-12-15 (`11345315`), Valve ships the 64-bit launcher with
+> CS:S (`srcds_linux64`, `srcds_run_64` and `bin/linux64/libsteam_api.so`). Before, server owners took them from the
+> Team Fortress 2 dedicated server ([ValveSoftware/Source-1-Games#7057](https://github.com/ValveSoftware/Source-1-Games/issues/7057)).
 > This is not specific to Mani Admin Plugin: if your server already runs in 64 bits, you have nothing to do.
 
 ## Installation
@@ -91,11 +103,11 @@ plugin_print
 It must list:
 
 ```
-0:	"Mani Admin Plugin 2026 V1.3.0 VSP CS:S, github.com/WareZ57/CSS-Mani-Admin-Plugin-Remastered"
+0:	"Mani Admin Plugin 2026 V1.3.1 VSP CS:S, github.com/WareZ57/CSS-Mani-Admin-Plugin-Remastered"
 ```
 
-The console also shows `Loading Mani Admin Plugin 2026 V1.3.0` at startup, and `mani_admin_plugin_version` returns
-`1.3.0 VSP`.
+The console also shows `Loading Mani Admin Plugin 2026 V1.3.1` at startup, and `mani_admin_plugin_version` returns
+`1.3.1 VSP`.
 
 <details>
 <summary>Installing from the repository instead of a release</summary>
@@ -191,7 +203,7 @@ lists (adverts, votes, banned words, restrictions, client commands…), each one
   The examples of the original package were removed for that reason.
 - **Fast download.** Set `sv_downloadurl` if you enable skins or quake sounds with auto download, as for any custom
   content.
-- **Server browser.** `mani_admin_plugin_version` is a replicated cvar: it shows `1.3.0 VSP` in server rules.
+- **Server browser.** `mani_admin_plugin_version` is a replicated cvar: it shows `1.3.1 VSP` in server rules.
 
 ## Limitations
 
@@ -202,6 +214,12 @@ lists (adverts, votes, banned words, restrictions, client commands…), each one
   its text files.
 - **Reserved slots, "fill slot" mode** (`mani_reserve_slots_allow_slot_fill`): its hooks targeted engine functions that
   no longer exist and are not built. The classic mode (kick a player to free a slot) works.
+- **Weapon restriction refunds**: when Mani takes a restricted weapon away at spawn and refunds it
+  (`mani_weapon_restrict_refund_on_spawn 1`, the default), it reads the price at the wrong place in the game's weapon
+  table, so the amount refunded is wrong (from nothing up to the $16000 cap). The check of the player's money before a
+  restricted purchase reads the same wrong place. The table starts with 18 empty Half-Life 2 entries; Mani skips them
+  to find the weapons but not to read these two prices. Not new: 1.3.0 does the same.
+  `mani_weapon_restrict_refund_on_spawn 0` turns the refund off; the weapon is still taken away.
 - **Quake sounds**: the settings are included, the sound pack itself (a separate download at the time) is not.
 - **Metamod version**: only the server plugin (VSP) is built. It does everything the Metamod version did, and loads
   next to Metamod:Source and SourceMod.
@@ -221,7 +239,10 @@ The full list, with the reasons, is in [`docs/TECHNICAL.md`](docs/TECHNICAL.md) 
 - **64-bit port**: ELF64 symbol reading, member function pointers, a weapon info structure copied with 32-bit
   offsets, address sorting that truncated pointers, private SDK fields reached without a modified SDK.
 - **Crash** in `ma_restrict` and the other weapon commands when a weapon is missing.
-- Version **1.3.0** (`Mani Admin Plugin 2026 V1.3.0`), and the out-of-date warnings point to this repository instead
+- **CS:S `11345315` (1.3.1)**: the 32-bit engine changed the memory layout of the `KeyValues` that plugins hand to
+  it, and the 32-bit plugin, built with an older hl2sdk, sent its top-left messages and escape menus empty. Rebuilt
+  with the current hl2sdk.
+- Version **1.3.1** (`Mani Admin Plugin 2026 V1.3.1`), and the out-of-date warnings point to this repository instead
   of the dead mani-admin-plugin.com.
 
 ## Building from source
@@ -238,6 +259,8 @@ tools/package.sh       # the two release zips in dist/, from cstrike/ and bin/
 [hl2sdk](https://github.com/alliedmodders/hl2sdk/tree/css) (`css` branch, x86 and x86_64 libraries) and
 [Metamod:Source](https://github.com/alliedmodders/metamod-source/tree/1.12-dev) 1.12 for SourceHook. Without Docker,
 run `make ARCH=x86` / `make ARCH=x86_64` on a Debian 11-like system with g++ 10 and the 32-bit multilib.
+`fetch_deps.sh` keeps an existing `deps/`: after a CS:S update that changes the SDK, delete `deps/` first. Version
+1.3.1 is built with hl2sdk `css` `286b555` (the `KeyValues` layout of CS:S `11345315`) and Metamod:Source `a78d029`.
 
 After a CS:S update, [`tools/vtable.py`](tools/vtable.py) reads a vtable of the game to check the offsets of
 `gametypes.txt` (`pip install pyelftools`):
